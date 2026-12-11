@@ -97,6 +97,8 @@ body.menu-open{overflow:hidden}
 .hero-copy::before{left:0;top:0;border-right:0;border-bottom:0}
 .hero-copy::after{right:-8px;bottom:0;border-left:0;border-top:0}
 .hero h1{font-size:clamp(70px,17.5vw,176px);line-height:.86;text-transform:uppercase;letter-spacing:.012em;color:#eceff4;text-shadow:0 2px 0 rgba(255,255,255,.18),0 6px 26px rgba(0,0,0,.6)}
+.hero h1 b{font:inherit;display:inline-block;padding:.04em .02em .06em;color:#eceff4}
+@supports ((-webkit-background-clip:text) or (background-clip:text)){.hero h1{text-shadow:none}.hero h1 b{background-image:var(--chrome);background-color:#c9cfd9;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}}
 .hero h1 span{display:block;padding-top:.17em;margin-top:-.17em;animation:rise .9s cubic-bezier(.2,.8,.2,1) backwards}
 .hero h1 span:nth-child(2){animation-delay:.12s}
 .hero .neon{display:block;height:3px;width:min(300px,60%);margin:22px 0 18px;background:linear-gradient(90deg,#ff2a3a,transparent);box-shadow:0 0 18px #ff2a3a;transform-origin:left;animation:draw 1s .5s cubic-bezier(.2,.8,.2,1) both}
@@ -651,7 +653,7 @@ const Site = {
     $$('a[data-yandex]').forEach((e) => { e.href = s.yandex || '#'; e.hidden = !s.yandex; });
     document.title = `${s.name} — ${s.tagline.toLowerCase()} (демо)`;
     const h1 = $('#heroName'); const words = s.name.trim().split(/\s+/);
-    h1.innerHTML = words.map((w) => `<span>${esc(w)}</span>`).join('');
+    h1.innerHTML = words.map((w) => `<span><b>${esc(w)}</b></span>`).join('');
     h1.setAttribute('aria-label', s.name);
   },
 
