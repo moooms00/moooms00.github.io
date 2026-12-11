@@ -1,0 +1,20 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive"><title>Админка — Прайм Авто</title><link rel="icon" href="/img/logo.webp"><link rel="stylesheet" href="/style.css"><script>try{var m=localStorage.getItem('theme')||'auto';document.documentElement.dataset.theme=m=='auto'?(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'):m}catch(e){}</script></head><body><div class="demo">Демо-концепт, не официальный сайт, удалим по первой просьбе</div><main class="w" style="padding-top:24px"><h2>Админ-панель</h2><div id="app"></div></main>
+<script>
+const A=document.getElementById('app'),q=(u,o)=>fetch(u,o).then(async r=>{if(r.status==401)throw 401;const j=await r.json();if(!r.ok)throw j.error;return j}),esc=s=>String(s??'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+let C,seen=0;
+function login(m=''){A.innerHTML=`<form class="card p" style="max-width:360px"><p>${m}</p><input type="password" id="pw" placeholder="Пароль" autofocus><button class="btn">Войти</button></form>`;
+A.firstChild.onsubmit=async e=>{e.preventDefault();try{await q('/api/admin/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:pw.value})});load()}catch(x){login(typeof x=='string'?x:'Ошибка')}}}
+async function load(){try{C=(await q('/api/admin/content'));draw()}catch(x){login()}}
+function draw(){const b=C.business;A.innerHTML=`<div class="card p" style="margin-bottom:16px"><h3>Заявки <span id="n"></span></h3><div id="bk"></div></div>
+<div class="card p" style="margin-bottom:16px"><h3>Контакты</h3>${['phone:Телефон','address:Адрес','hours:Часы работы'].map(s=>{const[k,l]=s.split(':');return`<label>${l}<input data-b="${k}" value="${esc(b[k])}"></label>`}).join('')}</div>
+${C.categories.map((c,ci)=>`<div class="card p" style="margin-bottom:16px"><h3>${esc(c.title)}</h3><label class="c"><input type="checkbox" data-v="${ci}" ${c.visible!==false?'checked':''}> Показывать на сайте</label>
+${c.items.map((i,ii)=>`<div style="display:flex;gap:8px"><input data-t="${ci}.${ii}" value="${esc(i.title)}"><input data-p="${ci}.${ii}" value="${esc(i.price)}" placeholder="Цена, напр. от 1500 ₽" style="max-width:190px"><button class="ib" data-d="${ci}.${ii}" title="Удалить">✕</button></div>`).join('')}<button class="btn o" style="color:var(--t);border-color:var(--l)" data-a="${ci}">+ Услуга</button></div>`).join('')}
+<button class="btn" id="sv">Сохранить и обновить сайт</button> <span id="st"></span>`;
+A.onchange=A.oninput=e=>{const d=e.target.dataset,v=e.target.type=='checkbox'?e.target.checked:e.target.value;if(d.b)b[d.b]=v;if(d.v!=null)C.categories[d.v].visible=v;if(d.t){const[x,y]=d.t.split('.');C.categories[x].items[y].title=v}if(d.p){const[x,y]=d.p.split('.');C.categories[x].items[y].price=v}};
+A.onclick=async e=>{const d=e.target.dataset;if(d.d){const[x,y]=d.d.split('.');C.categories[x].items.splice(y,1);draw()}if(d.a!=null){C.categories[d.a].items.push({title:'Новая услуга',price:''});draw()}
+if(e.target.id=='sv'){try{await q('/api/admin/content',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(C)});st.textContent='Сохранено, сайт обновлён'}catch(x){st.textContent=typeof x=='string'?x:'Ошибка'}}};bookings()}
+async function bookings(){try{const l=await q('/api/admin/bookings');if(seen&&l.length>seen)new Audio('data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=').play().catch(()=>{});seen=l.length;
+if(!document.getElementById('bk'))return;n.textContent=l.length?'('+l.length+')':'';bk.innerHTML=l.length?l.slice().reverse().map(r=>`<p style="border-top:1px solid var(--l);padding:8px 0"><b>${esc(r.name)}</b> · <a href="tel:${esc(r.phone)}">${esc(r.phone)}</a><br>${esc(r.service)} ${esc(r.car)} ${esc(r.when)}<br><small>${esc(r.comment)} · ${new Date(r.at).toLocaleString('ru')}</small></p>`).join(''):'<p>Заявок пока нет.</p>'}catch(x){}}
+setInterval(bookings,20000);load();
+</script>
+</body></html>
